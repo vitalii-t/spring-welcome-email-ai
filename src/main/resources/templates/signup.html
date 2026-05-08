@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta content="width=device-width, initial-scale=1.0" name="viewport">
+    <title>Spring Welcome Email AI</title>
+    <style>
+        :root {
+            --bg: #f5efe5;
+            --panel: #fffaf3;
+            --text: #1f2a2e;
+            --muted: #5f6c72;
+            --accent: #0f766e;
+            --accent-dark: #115e59;
+            --border: #d8cfc2;
+            --success-bg: #e8f7ef;
+            --success-text: #195c36;
+            --error-bg: #fff1ef;
+            --error-text: #9f2d20;
+            --badge-bg: #fff1c2;
+            --badge-text: #7c5400;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Georgia, "Times New Roman", serif;
+            background: radial-gradient(circle at top left, rgba(15, 118, 110, 0.12), transparent 30%),
+            linear-gradient(135deg, #f3eadc, #f7f3ec 45%, #efe6db);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+        }
+
+        .shell {
+            width: min(960px, 100%);
+            display: grid;
+            grid-template-columns: 1.05fr 0.95fr;
+            background: rgba(255, 250, 243, 0.96);
+            border: 1px solid rgba(216, 207, 194, 0.85);
+            border-radius: 28px;
+            overflow: hidden;
+            box-shadow: 0 30px 80px rgba(50, 42, 28, 0.12);
+        }
+
+        .intro {
+            padding: 48px;
+            background: linear-gradient(180deg, rgba(15, 118, 110, 0.1), transparent 45%),
+            var(--panel);
+        }
+
+        .eyebrow {
+            letter-spacing: 0.18em;
+            text-transform: uppercase;
+            font-size: 12px;
+            color: var(--accent-dark);
+            margin-bottom: 18px;
+        }
+
+        h1 {
+            font-size: clamp(2.2rem, 4vw, 3.6rem);
+            line-height: 0.95;
+            margin: 0 0 18px;
+            max-width: 8ch;
+        }
+
+        .lede,
+        .details {
+            font-family: "Segoe UI", sans-serif;
+            color: var(--muted);
+            line-height: 1.6;
+            font-size: 15px;
+        }
+
+        .card {
+            padding: 36px;
+            background: white;
+        }
+
+        .mode-badge,
+        .pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 12px;
+            border-radius: 999px;
+            font-family: "Segoe UI", sans-serif;
+            font-size: 12px;
+        }
+
+        .mode-badge {
+            margin-top: 20px;
+            background: var(--badge-bg);
+            color: var(--badge-text);
+        }
+
+        .pill {
+            border: 1px solid var(--border);
+            color: var(--muted);
+            margin: 20px 10px 0 0;
+        }
+
+        .message {
+            padding: 14px 16px;
+            border-radius: 16px;
+            font-family: "Segoe UI", sans-serif;
+            font-size: 14px;
+            margin-bottom: 18px;
+        }
+
+        .message.success {
+            background: var(--success-bg);
+            color: var(--success-text);
+        }
+
+        .message.error {
+            background: var(--error-bg);
+            color: var(--error-text);
+        }
+
+        form {
+            display: grid;
+            gap: 16px;
+        }
+
+        label {
+            display: block;
+            font-family: "Segoe UI", sans-serif;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+
+        input,
+        select,
+        textarea,
+        button {
+            width: 100%;
+            border-radius: 14px;
+            border: 1px solid var(--border);
+            padding: 13px 14px;
+            font: inherit;
+        }
+
+        input,
+        select,
+        textarea {
+            font-family: "Segoe UI", sans-serif;
+            background: #fffdf8;
+        }
+
+        textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        button {
+            border: 0;
+            background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+            color: white;
+            font-family: "Segoe UI", sans-serif;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 6px;
+        }
+
+        button:hover {
+            filter: brightness(1.03);
+        }
+
+        .field-error {
+            color: var(--error-text);
+            font-family: "Segoe UI", sans-serif;
+            font-size: 12px;
+            margin-top: 6px;
+        }
+
+        @media (max-width: 860px) {
+            .shell {
+                grid-template-columns: 1fr;
+            }
+
+            .intro,
+            .card {
+                padding: 28px;
+            }
+
+            h1 {
+                max-width: none;
+            }
+        }
+    </style>
+</head>
+<body>
+<main class="shell">
+    <section class="intro">
+        <div class="eyebrow">AI Welcome Flow</div>
+        <h1>Turn signups into tailored first emails.</h1>
+        <p class="lede">
+            Collect a lightweight profile, generate personalized welcome copy with Claude, and send it through Mailtrap
+            using template variables.
+        </p>
+        <div class="mode-badge" th:if="${sandboxMode}">Sandbox mode: emails go to your Mailtrap inbox</div>
+        <div class="pill">Anthropic fallback enabled</div>
+        <div class="pill">Mail failures do not crash signup</div>
+        <p class="details">
+            Template variables populated by this app: <strong>user_name</strong>, <strong>headline</strong>, <strong>body</strong>,
+            and <strong>cta_text</strong>.
+        </p>
+    </section>
+
+    <section class="card">
+        <div class="message success" th:if="${success}" th:text="${success}"></div>
+
+        <form autocomplete="off" method="post" th:action="@{/signup}" th:object="${signupForm}">
+            <div class="message error" th:if="${#fields.hasErrors()}">
+                Please fix the highlighted fields and submit again.
+            </div>
+
+            <div>
+                <label for="name">Full name</label>
+                <input id="name" placeholder="Jane Doe" th:field="*{name}" type="text">
+                <div class="field-error" th:errors="*{name}" th:if="${#fields.hasErrors('name')}"></div>
+            </div>
+
+            <div>
+                <label for="email">Work email</label>
+                <input id="email" placeholder="jane@example.com" th:field="*{email}" type="email">
+                <div class="field-error" th:errors="*{email}" th:if="${#fields.hasErrors('email')}"></div>
+            </div>
+
+            <div>
+                <label for="role">Role</label>
+                <select id="role" th:field="*{role}">
+                    <option value="">Select your role</option>
+                    <option th:each="role : ${roleOptions}" th:text="${role}" th:value="${role}"></option>
+                </select>
+                <div class="field-error" th:errors="*{role}" th:if="${#fields.hasErrors('role')}"></div>
+            </div>
+
+            <div>
+                <label for="companySize">Company size</label>
+                <select id="companySize" th:field="*{companySize}">
+                    <option value="">Select company size</option>
+                    <option th:each="size : ${companySizeOptions}" th:text="${size}" th:value="${size}"></option>
+                </select>
+                <div class="field-error" th:errors="*{companySize}" th:if="${#fields.hasErrors('companySize')}"></div>
+            </div>
+
+            <div>
+                <label for="useCase">Use case</label>
+                <textarea id="useCase" placeholder="For example: sending transactional emails from our SaaS app"
+                          th:field="*{useCase}"></textarea>
+                <div class="field-error" th:errors="*{useCase}" th:if="${#fields.hasErrors('useCase')}"></div>
+            </div>
+
+            <button type="submit">Create account</button>
+        </form>
+    </section>
+</main>
+</body>
+</html>
