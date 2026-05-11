@@ -52,13 +52,46 @@ On Windows PowerShell:
 
 The app reads configuration from environment variables only.
 
-Required for Mailtrap:
+macOS/Linux:
+
+```bash
+export SERVER_PORT=8080
+export MAILTRAP_API_TOKEN=your_mailtrap_api_token
+export MAILTRAP_TEMPLATE_UUID=your_mailtrap_template_uuid
+export MAILTRAP_SANDBOX=true
+export MAILTRAP_INBOX_ID=your_mailtrap_sandbox_inbox_id
+```
+
+Windows PowerShell:
+
+```powershell
+$env:SERVER_PORT="8080"
+$env:MAILTRAP_API_TOKEN="your_mailtrap_api_token"
+$env:MAILTRAP_TEMPLATE_UUID="your_mailtrap_template_uuid"
+$env:MAILTRAP_SANDBOX="true"
+$env:MAILTRAP_INBOX_ID="your_mailtrap_sandbox_inbox_id"
+```
+
+Required to send emails in any mode:
 
 ```text
 MAILTRAP_API_TOKEN=your_mailtrap_api_token
 MAILTRAP_TEMPLATE_UUID=your_mailtrap_template_uuid
-MAIL_FROM_ADDRESS=welcome@yourdomain.com
+```
+
+Required only when `MAILTRAP_SANDBOX=true`:
+
+```text
+MAILTRAP_INBOX_ID=your_mailtrap_sandbox_inbox_id
+```
+
+Optional Mailtrap settings:
+
+```text
+MAIL_FROM_ADDRESS=welcome@example.com
 MAIL_FROM_NAME=Welcome Team
+MAILTRAP_SANDBOX=true
+SERVER_PORT=8080
 ```
 
 To enable Anthropic personalization:
@@ -66,21 +99,14 @@ To enable Anthropic personalization:
 ```text
 SPRING_AI_MODEL_CHAT=anthropic
 ANTHROPIC_API_KEY=your_anthropic_api_key
-ANTHROPIC_MODEL=claude-3-5-sonnet-latest
 ```
 
-Optional Anthropic tuning:
+Optional Anthropic settings:
 
 ```text
+ANTHROPIC_MODEL=claude-3-5-sonnet-latest
 ANTHROPIC_TEMPERATURE=0.7
 ANTHROPIC_MAX_TOKENS=300
-```
-
-Sandbox mode for development:
-
-```text
-MAILTRAP_SANDBOX=true
-MAILTRAP_INBOX_ID=your_mailtrap_sandbox_inbox_id
 ```
 
 Production mode for real delivery:
@@ -89,7 +115,7 @@ Production mode for real delivery:
 MAILTRAP_SANDBOX=false
 ```
 
-If `SPRING_AI_MODEL_CHAT` is left unset, the app still starts and sends a generic welcome email without calling Anthropic.
+If `SPRING_AI_MODEL_CHAT` is unset or set to `none`, the app still starts and sends a generic welcome email without calling Anthropic.
 
 ### 3. Start the app
 
@@ -105,7 +131,7 @@ On Windows PowerShell:
 
 ### 4. Open the signup form
 
-`http://localhost:8080/signup`
+Open `http://localhost:8080/signup` by default, or use whatever port you set in `SERVER_PORT`.
 
 ## Mailtrap template setup
 
@@ -150,6 +176,7 @@ src/main/resources
 - Anthropic unavailable or disabled: generic welcome email is used
 - Mailtrap template UUID missing: email send is skipped and logged
 - Mailtrap token missing: email send is skipped and logged
+- Sender address and sender name fall back to `welcome@example.com` and `Welcome Team`
 - Mailtrap delivery error: error is logged, app does not crash
 - Sandbox selected without inbox ID: email send is skipped and logged
 
